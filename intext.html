@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cat vs Dog AI Classifier</title>
+    <script src="https://jsdelivr.net"></script>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: #fff;
+            padding: 28px;
+            border-radius: 20px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+        h1 { color: #2d3748; margin-bottom: 8px; }
+        p { color: #718096; font-size: 0.9rem; margin-bottom: 20px; }
+        .btn {
+            background: #667eea;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-block;
+        }
+        input[type="file"] { display: none; }
+        img {
+            max-width: 100%;
+            max-height: 230px;
+            margin: 18px auto 0;
+            border-radius: 12px;
+            display: none;
+        }
+        #result {
+            margin-top: 18px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2d3748;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🐱 Cat vs Dog AI 🐶</h1>
+    <p>Upload an image to classify using TensorFlow.js</p>
+
+    <label for="upload" class="btn">📷 Select Photo</label>
+    <input type="file" id="upload" accept="image/*" onchange="classifyImage(event)">
+
+    <img id="preview" alt="Preview">
+    <div id="result">Loading AI Model...</div>
+</div>
+
+<script>
+    let net;
+    async function loadModel() {
+        net = await mobilenet.load();
+        document.getElementById("result").innerText = "✅ Model Ready! Upload a Cat or Dog photo.";
+    }
+
+    async function classifyImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const img = document.getElementById("preview");
+        img.src = URL.createObjectURL(file);
+        img.style.display = "block";
+        document.getElementById("result").innerText = "🔍 Checking...";
+
+        img.onload = async () => {
+            const predictions = await net.classify(img);
+            const top = predictions[0];
+            const label = top.className.toLowerCase();
+            const score = (top.probability * 100).toFixed(1);
+
+            if (label.includes("cat") || label.includes("tabby") || label.includes("persian") || label.includes("siamese")) {
+                document.getElementById("result").innerText = `🐱 Prediction: Cat (${score}% confidence)`;
+            } else if (label.includes("dog") || label.includes("retriever") || label.includes("terrier") || label.includes("pug") || label.includes("hound") || label.includes("shepherd") || label.includes("beagle") || label.includes("puppy")) {
+                document.getElementById("result").innerText = `🐶 Prediction: Dog (${score}% confidence)`;
+            } else {
+                document.getElementById("result").innerText = `Detected: ${top.className} (${score}%)`;
+            }
+        };
+    }
+
+    loadModel();
+</script>
+
+</body>
+</html>
